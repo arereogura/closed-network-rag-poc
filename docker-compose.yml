@@ -1,0 +1,62 @@
+services:
+  # GPU の無いマシンでは起動しない（既定で除外）。
+  # GPU サーバー上で全構成を閉域で立てる場合: docker compose --profile local-gpu up -d
+  # 別ホストの vLLM に繋ぐ場合は .env の VLLM_BASE_URL を向けるだけでよい。
+  vllm:
+    profiles: ["local-gpu"]
+    image: vllm/vllm-openai:latest
+    container_name: rag-vllm
+    command: >
+      --model Qwen/Qwen3-14B-AWQ
+      --quantization awq_marlin
+      --max-model-len 8192
+      --gpu-memory-utilization 0.90
+      --served-model-name Qwen/Qwen3-14B-AWQ
+    ports:
+      - "8000:8000"
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    ipc: host
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 60
+      start_period: 300s
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: rag-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  api:
+    build: ./api
+    container_name: rag-api
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env          # VLLM_BASE_URL / VLLM_API_KEY
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - MODEL_NAME=Qwen/Qwen3-14B-AWQ
+      - EMBED_MODEL=BAAI/bge-m3
+    volumes:
+      - ./data:/data
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      qdrant:
+        condition: service_started
+
+volumes:
+  hf_cache:
+  qdrant_data:

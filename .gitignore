@@ -1,0 +1,15 @@
+# 認証情報。絶対にコミットしない
+.env
+
+__pycache__/
+*.pyc
+.DS_Store
+
+# 評価の実行結果（生データを公開する場合は eval/results/ に明示的に置く）
+eval/results.json
+
+# 記事本文は Zenn 管理リポジトリ(contract_teams_zenn)で管理する
+/articles/
+
+# red team のレビュー指示は公開しない
+/agents/
