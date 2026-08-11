@@ -13,3 +13,19 @@ eval/results.json
 
 # red team のレビュー指示は公開しない
 /agents/
+
+# --- IPA「中小企業の情報セキュリティ対策ガイドライン第4.0版」由来のもの ---
+#
+# 原本と全文抽出。第三者の刊行物そのものなので配布しない。
+# scripts/extract_chunks.py で原本から再生成できる。
+sme_guideline_v4.0.pdf
+data/sme_guideline.json
+
+# ガイドラインを対象にした評価の実行結果。回答本文に原文由来の記述が
+# まとまった量で含まれる（実測で原文と最長153字連続一致、計770KB）ため公開しない。
+# 手元では生成されるので、追試は各自の環境で実行して確認してほしい。
+# naiki（自作のダミー社内規程）由来の結果は第三者の著作物を含まないので公開する。
+eval/results/v2_sme_*.json
+eval/results/sme_rep_*.json
+eval/results/loop_*.json
+eval/results/user_view.json

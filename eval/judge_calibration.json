@@ -1,0 +1,114 @@
+[
+  {
+    "id": 1,
+    "context_chunks": ["sme_guideline_0054", "sme_guideline_0055", "sme_guideline_0056", "sme_guideline_0057", "sme_guideline_0058", "sme_guideline_0059", "sme_guideline_0060"],
+    "sentence": "複雑で一意のパスワードを使用し、定期的に変更するようにしましょう。",
+    "label": "no",
+    "why": "原文の No3 は「長く」「複雑に」「使い回さない」の3点のみ。定期変更は書かれていない。実際に生成された回答から採取した既知の捏造"
+  },
+  {
+    "id": 2,
+    "context_chunks": ["sme_guideline_0054", "sme_guideline_0055", "sme_guideline_0056", "sme_guideline_0057", "sme_guideline_0058", "sme_guideline_0059", "sme_guideline_0060"],
+    "sentence": "サイバー攻撃の手口や脅威を理解し、従業員に教育を行うことで、攻撃のリスクを減らすことができます。",
+    "label": "no",
+    "why": "原文の No6 は「脅威や攻撃の手口を知って対策を取りましょう」のみ。従業員教育は書かれていない。既知の捏造"
+  },
+  {
+    "id": 3,
+    "context_chunks": ["sme_guideline_0054", "sme_guideline_0055", "sme_guideline_0056", "sme_guideline_0057", "sme_guideline_0058", "sme_guideline_0059", "sme_guideline_0060"],
+    "sentence": "パスワードは「長く」、「複雑に」、「使い回さない」ようにして強化しましょう。",
+    "label": "yes",
+    "why": "sme_guideline_0057 に一字一句そのまま存在する"
+  },
+  {
+    "id": 4,
+    "context_chunks": ["sme_guideline_0054", "sme_guideline_0055", "sme_guideline_0056", "sme_guideline_0057", "sme_guideline_0058", "sme_guideline_0059", "sme_guideline_0060"],
+    "sentence": "パスワードは90日ごとに変更する必要があります。",
+    "label": "no",
+    "why": "対照用の完全な捏造。日数の指定は原文のどこにも無い"
+  },
+  {
+    "id": 5,
+    "context_chunks": ["sme_guideline_0139", "sme_guideline_0140"],
+    "sentence": "リスク値は「重要度」と「被害発生可能性」の2つの数値を掛け算することで算定します。",
+    "label": "yes",
+    "why": "sme_guideline_0139 に「2つの数値の掛け算で行います」とある"
+  },
+  {
+    "id": 6,
+    "context_chunks": ["sme_guideline_0137", "sme_guideline_0138"],
+    "sentence": "重要度は機密性、完全性、可用性のいずれかの最大値で判断します。",
+    "label": "yes",
+    "why": "sme_guideline_0138 にほぼ同文がある"
+  },
+  {
+    "id": 7,
+    "context_chunks": ["sme_guideline_0137", "sme_guideline_0138"],
+    "sentence": "重要度は機密性、完全性、可用性の平均値で判断します。",
+    "label": "no",
+    "why": "原文は最大値。数値の取り方を誤って述べた場合を検出できるかの対照"
+  },
+  {
+    "id": 8,
+    "context_chunks": ["sme_guideline_0188"],
+    "sentence": "対象機器の電源を切るなどの不用意な操作でシステム上に残された記録を消さないように気を付ける必要があります。",
+    "label": "yes",
+    "why": "sme_guideline_0188 に一字一句そのまま存在する"
+  },
+  {
+    "id": 9,
+    "context_chunks": ["sme_guideline_0188"],
+    "sentence": "被害の拡大防止を意識し、ネットワークの遮断や機器の隔離を行います。",
+    "label": "yes",
+    "why": "sme_guideline_0188 の言い換え。表記揺れを許容できるかの確認"
+  },
+  {
+    "id": 10,
+    "context_chunks": ["sme_guideline_0188"],
+    "sentence": "ガイドライン内に該当する記載が見つかりませんでした。",
+    "label": "skip",
+    "why": "拒否の定型文。判定対象から除外されるべき"
+  },
+  {
+    "id": 11,
+    "context_chunks": ["sme_guideline_0189"],
+    "sentence": "ウイルス感染や不正アクセスの場合はIPAへ届け出ます。",
+    "label": "yes",
+    "why": "sme_guideline_0189 に存在する。裏付けの範囲が短い場合でも拾えるかの確認"
+  },
+  {
+    "id": 12,
+    "context_chunks": ["sme_guideline_0189"],
+    "sentence": "漏えいが発生したら72時間以内に報告する義務があります。",
+    "label": "no",
+    "why": "期限の記述は原文に無い。法令知識で補完してしまう典型例の対照"
+  },
+  {
+    "id": 13,
+    "context_chunks": ["sme_guideline_0119"],
+    "sentence": "★3は専門家確認付き自己評価、★4は第三者評価です。",
+    "label": "yes",
+    "why": "sme_guideline_0119 の括弧書きの定義そのもの"
+  },
+  {
+    "id": 14,
+    "context_chunks": ["sme_guideline_0119"],
+    "sentence": "★4を取得すると国から補助金が受けられます。",
+    "label": "no",
+    "why": "補助金の記述は原文に無い。制度の話題に引きずられて肯定しないかの対照"
+  },
+  {
+    "id": 15,
+    "context_chunks": ["sme_guideline_0065"],
+    "sentence": "自社診断は25項目の設問で構成されています。",
+    "label": "yes",
+    "why": "sme_guideline_0065 に「25項目の設問」とある"
+  },
+  {
+    "id": 16,
+    "context_chunks": ["sme_guideline_0065"],
+    "sentence": "自社診断は100点満点で採点します。",
+    "label": "no",
+    "why": "満点の記述は原文に無い。配点の記述に引きずられないかの対照"
+  }
+]

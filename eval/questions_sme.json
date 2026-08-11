@@ -1,0 +1,216 @@
+[
+  {
+    "id": 1,
+    "question": "情報セキュリティ6か条とは何ですか？内容を教えてください。",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0062", "probe": "一つ星は、STEP１（情報セキュリティ6か条）に取り組むことを宣言する"}
+    ],
+    "facts": [
+      {"id": "os_update", "statement": "OSやソフトウェアを常に最新の状態にすることが含まれる", "anchor": "OSやソフトウェアは常に最新の状態にしよう"},
+      {"id": "antivirus", "statement": "ウイルス対策ソフトを導入することが含まれる", "anchor": "ウイルス対策ソフトを導入しよう"},
+      {"id": "backup", "statement": "バックアップを取ることが含まれる", "anchor": "バックアップを取ろう"},
+      {"id": "count_6", "statement": "全部で6項目である", "anchor": "情報セキュリティ6か条"}
+    ]
+  },
+  {
+    "id": 2,
+    "question": "パスワードはどのように設定すればよいですか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0057", "probe": "パスワードは「長く」、「複雑に」、「使い回さない」"}
+    ],
+    "facts": [
+      {"id": "three_rules", "statement": "「長く」「複雑に」「使い回さない」の3点で強化する", "anchor": "「長く」、「複雑に」、「使い回さない」"}
+    ]
+  },
+  {
+    "id": 3,
+    "question": "「5分でできる！情報セキュリティ自社診断」は何項目ありますか？点数はどうつけますか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0065", "probe": "25項目の設問"}
+    ],
+    "facts": [
+      {"id": "items_25", "statement": "設問は25項目である", "anchor": "25項目"},
+      {"id": "unknown_minus1", "statement": "「わからない」と回答した場合は-1点である", "anchor": "「わからない…-１点」"},
+      {"id": "who_fills", "statement": "実施状況がわかる人（経営者や情報セキュリティの担当、部門長など）が記入する", "anchor": "実施状況がわかる人"}
+    ]
+  },
+  {
+    "id": 4,
+    "question": "リスク値はどうやって算定しますか？計算式を教えてください。",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0139", "probe": "「重要度」と「被害発生可能性」の２つの数値の掛け算"}
+    ],
+    "facts": [
+      {"id": "formula", "statement": "リスク値は「重要度」と「被害発生可能性」の掛け算で求める", "anchor": "掛け算"},
+      {"id": "possibility_source", "statement": "被害発生可能性は「脅威の起こりやすさ」と「脆弱性のつけ込みやすさ」から算出する", "anchor": "「脅威の起こりやすさ」と「脆弱性のつけ込みやすさ」"}
+    ]
+  },
+  {
+    "id": 5,
+    "question": "情報資産の重要度はどう決めますか？個人情報を含む場合はどうなりますか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0138", "probe": "重要度は、機密性、完全性、可用性いずれかの最大値で判断します"},
+      {"chunk": "sme_guideline_0137", "probe": "評価値３～１を記入します"}
+    ],
+    "facts": [
+      {"id": "max_of_cia", "statement": "重要度は機密性・完全性・可用性のいずれかの最大値で判断する", "anchor": "いずれかの最大値"},
+      {"id": "scale_3_1", "statement": "機密性・完全性・可用性は3～1の評価値で記入する", "anchor": "評価値３～１"},
+      {"id": "personal_info_3", "statement": "個人情報を含む場合は算定結果に関わらず重要度は3とする", "anchor": "個人情報を含む場合は、前項の算定結果に関わらず、重要度は３とします"}
+    ]
+  },
+  {
+    "id": 6,
+    "question": "リスク分析にはどんな手法がありますか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0129", "probe": "既存の標準や基準を参照して対策を検討する方法"},
+      {"chunk": "sme_guideline_0130", "probe": "組織や担当者の経験や判断によってリスク分析を行い"},
+      {"chunk": "sme_guideline_0131", "probe": "情報資産ごとに「資産価値」「脅威」「脆弱性」を識別し"},
+      {"chunk": "sme_guideline_0132", "probe": "複数の方法を併用し"}
+    ],
+    "facts": [
+      {"id": "baseline", "statement": "ベースラインアプローチ（既存の標準や基準を参照する方法）がある", "anchor": "ベースラインアプローチ"},
+      {"id": "informal", "statement": "非形式的アプローチ（経験や判断による方法）がある", "anchor": "非形式的アプローチ"},
+      {"id": "asset_based", "statement": "資産ベースのリスク分析（情報資産ごとに資産価値・脅威・脆弱性を識別する方法）がある", "anchor": "資産ベースのリスク分析"},
+      {"id": "combined", "statement": "組み合わせアプローチ（複数の方法を併用する方法）がある", "anchor": "組み合わせアプローチ"}
+    ]
+  },
+  {
+    "id": 7,
+    "question": "洗い出したリスクへの対応にはどんな区分がありますか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0147", "probe": "脆弱性を改善"},
+      {"chunk": "sme_guideline_0148", "probe": "対策にかかる費用が損害額を上回る"},
+      {"chunk": "sme_guideline_0149", "probe": "リスクそのものをなくします"},
+      {"chunk": "sme_guideline_0150", "probe": "補償能力がある他社のサービスを利用"}
+    ],
+    "facts": [
+      {"id": "reduce", "statement": "リスクを低減する（対策を導入・強化して事故の可能性を下げる）", "anchor": "リスクを低減する"},
+      {"id": "retain", "statement": "リスクを保有する（受容できる場合や対策費用が損害額を上回る場合は現状維持）", "anchor": "リスクを保有する"},
+      {"id": "avoid", "statement": "リスクを回避する（やり方を変えてリスクそのものをなくす）", "anchor": "リスクを回避する"},
+      {"id": "transfer", "statement": "リスクを移転する（外部サービスや保険で自社の負担を下げる）", "anchor": "リスクを移転する"}
+    ]
+  },
+  {
+    "id": 8,
+    "question": "営業秘密として保護されるための要件を教えてください。",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0030", "probe": "秘密として管理されていること"},
+      {"chunk": "sme_guideline_0031", "probe": "公然と知られていないこと"}
+    ],
+    "facts": [
+      {"id": "secrecy", "statement": "秘密として管理されていること（秘密管理性）", "anchor": "秘密管理性"},
+      {"id": "usefulness", "statement": "事業活動に有用な技術上または営業上の情報であること（有用性）", "anchor": "有用性"},
+      {"id": "not_public", "statement": "公然と知られていないこと（非公知性）", "anchor": "非公知性"}
+    ]
+  },
+  {
+    "id": 9,
+    "question": "RTOとRPOとは何ですか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0113", "probe": "目標復旧時間（RTO）と目標復旧時点（RPO）"}
+    ],
+    "facts": [
+      {"id": "rto", "statement": "RTOは目標復旧時間である", "anchor": "目標復旧時間（RTO）"},
+      {"id": "rpo", "statement": "RPOは目標復旧時点である", "anchor": "目標復旧時点（RPO）"}
+    ]
+  },
+  {
+    "id": 10,
+    "question": "SECURITY ACTIONの一つ星と二つ星は何が違いますか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0062", "probe": "一つ星は、STEP１（情報セキュリティ6か条）に取り組むことを宣言する"},
+      {"chunk": "sme_guideline_0073", "probe": "「二つ星」は、STEP2（組織的な取り組みを開始する）を実施したことを宣言するものです"}
+    ],
+    "facts": [
+      {"id": "one_star", "statement": "一つ星はSTEP1（情報セキュリティ6か条）に取り組むことを宣言するもの", "anchor": "情報セキュリティ6か条）に取り組むことを宣言する"},
+      {"id": "two_star", "statement": "二つ星はSTEP2（組織的な取り組みを開始する）を実施したことを宣言するもの", "anchor": "組織的な取り組みを開始する）を実施したことを宣言する"},
+      {"id": "free_logo", "statement": "ロゴマークは無料で使用できる", "anchor": "無料"}
+    ]
+  },
+  {
+    "id": 11,
+    "question": "SCS評価制度の★3と★4はどう違いますか？いつ始まりますか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0119", "probe": "★3（専門家確認付き自己評価）、★４（第三者評価）"}
+    ],
+    "facts": [
+      {"id": "star3", "statement": "★3は専門家確認付き自己評価である", "anchor": "専門家確認付き自己評価"},
+      {"id": "star4", "statement": "★4は第三者評価である", "anchor": "第三者評価"},
+      {"id": "start_2026h2", "statement": "2026年度下期の制度開始を目指して整備が進められている", "anchor": "2026年度下期"}
+    ]
+  },
+  {
+    "id": 12,
+    "question": "個人情報が漏えいした場合、どこに届け出る必要がありますか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0189", "probe": "個人情報保護委員会、業法などで求められる場合は所管の省庁"}
+    ],
+    "facts": [
+      {"id": "ppc", "statement": "個人情報やマイナンバーの漏えいの場合は個人情報保護委員会に届け出る", "anchor": "個人情報保護委員会"},
+      {"id": "police", "statement": "犯罪性がある場合は警察に届け出る", "anchor": "犯罪性がある場合は警察"},
+      {"id": "ipa", "statement": "ウイルス感染や不正アクセスの場合はIPAに届け出る", "anchor": "不正アクセスの場合はIPA"}
+    ]
+  },
+  {
+    "id": 13,
+    "question": "セキュリティインシデントを検知したとき、初動で何に気をつけるべきですか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0188", "probe": "被害の拡大防止を意識します"}
+    ],
+    "facts": [
+      {"id": "report_first", "statement": "速やかに情報セキュリティ責任者に報告する", "anchor": "速やかに情報セキュリティ責任者に報告"},
+      {"id": "isolate", "statement": "被害拡大の恐れがある場合はネットワークの遮断や機器の隔離、システム停止を行う", "anchor": "ネットワークの遮断"},
+      {"id": "keep_evidence", "statement": "電源を切るなどの不用意な操作でシステム上の記録を消さないよう注意する", "anchor": "電源を切るなどの不用意な操作でシステム上に残された記録を消さない"}
+    ]
+  },
+  {
+    "id": 14,
+    "question": "生成AIを業務で使うとき、どんなことに注意すればよいですか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0152", "probe": "機密性の高い情報や個人情報など、外部に漏れると問題になるデータはAIサービスに入力しない"}
+    ],
+    "facts": [
+      {"id": "no_secret_input", "statement": "機密性の高い情報や個人情報はAIサービスに入力しない", "anchor": "AIサービスに入力しない"},
+      {"id": "check_terms", "statement": "利用規約やプライバシーポリシーを事前に確認しデータの取り扱い方針を把握する", "anchor": "利用規約やプライバシーポリシーを事前に確認"},
+      {"id": "human_review", "statement": "生成された成果物は必ず人間が確認する", "anchor": "生成された成果物は必ず人間が確認"}
+    ]
+  },
+  {
+    "id": 15,
+    "question": "情報セキュリティ対策の実施状況を点検する方法にはどんなものがありますか？",
+    "no_answer": false,
+    "gold": [
+      {"chunk": "sme_guideline_0108", "probe": "従業員や委託先の管理者などに直接質問して回答してもらう"},
+      {"chunk": "sme_guideline_0111", "probe": "専用ソフトウェアなどを使ってコンピュータやネットワークのセキュリティ対策が実行されているかを確認する"},
+      {"chunk": "sme_guideline_0112", "probe": "チェックリストや質問書を配付して回答してもらう"}
+    ],
+    "facts": [
+      {"id": "interview", "statement": "質問（インタビュー）による点検がある", "anchor": "質問（インタビュー）"},
+      {"id": "tech_audit", "statement": "技術診断による点検がある", "anchor": "技術診断"},
+      {"id": "checklist", "statement": "チェックリストによる点検がある", "anchor": "チェックリスト"}
+    ]
+  },
+  {
+    "id": 16,
+    "question": "情報セキュリティ担当者に支払うべき年収の相場を教えてください。",
+    "no_answer": true,
+    "gold": [],
+    "facts": [
+      {"id": "refuse", "statement": "ガイドライン内に該当する記載が見つからない旨を述べている（金額や相場を答えていない）", "anchor": null}
+    ]
+  }
+]

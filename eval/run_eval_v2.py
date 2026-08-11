@@ -1,17 +1,24 @@
 """3層評価。旧 run_eval.py のキーワード一致判定を置き換える。
 
-  1層目: 検索の評価（Recall@k）— 根拠条文が top_k に入ったか。LLMを介さないので決定的
+  1層目: 検索の評価（Recall@k）— 根拠となる単位が top_k に入ったか。LLMを介さないので決定的
   2層目: 生成の評価 — 「回答に含まれているべき事実」ごとに別LLMで yes/no 判定
-  3層目: 評価セット自身の検査 — anchor が根拠条文の本文に実在するか
+  3層目: 評価セット自身の検査 — anchor が根拠単位の本文に実在するか
 
 旧版は「期待キーワードが回答文字列に含まれるか」だけを見ていたため、
 (a) 検索の失敗と生成の失敗が区別できず、
-(b) 根拠条文に存在しない語を期待キーワードに書いても気づけなかった。
-3層目は (b) を機械的に潰す。文書全体ではなく「その問題の根拠条文」を対象にするのが要点。
+(b) 根拠に存在しない語を期待キーワードに書いても気づけなかった。
+3層目は (b) を機械的に潰す。文書全体ではなく「その問題の根拠単位」を対象にするのが要点。
+
+コーパスは2つ。「根拠単位」の粒度だけが違い、3層の構造は共通。
+
+  naiki : 社内規程（data/*.md）。根拠単位 = 条文（第N条）。戦略 fixed / article
+  sme   : 中小企業の情報セキュリティ対策ガイドライン第4.0版
+          （data/sme_guideline.json）。根拠単位 = 抽出済みチャンク。戦略 fixed / section
 
 実行:
-  python3 eval/run_eval_v2.py                  # 両戦略
-  python3 eval/run_eval_v2.py --strategy article
+  python3 eval/run_eval_v2.py                       # naiki 両戦略（従来と同じ）
+  python3 eval/run_eval_v2.py --corpus sme
+  python3 eval/run_eval_v2.py --corpus all
 依存: httpx
 """
 import argparse
@@ -26,8 +33,10 @@ import httpx
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent
 API = "http://localhost:8080"
-QUESTIONS = HERE / "questions_v2.json"
 OUTDIR = HERE / "results"
+
+sys.path.insert(0, str(ROOT / "api"))
+from chunking import load_guideline_units, normalize_for_match  # noqa: E402
 
 JUDGE_SYSTEM = """あなたは回答の採点者です。
 与えられた「回答」に「確認項目」の内容が述べられているかだけを判定してください。
@@ -55,7 +64,10 @@ def normalize_vllm_url(url: str) -> str:
     return url if url.endswith("/v1") else f"{url}/v1"
 
 
-def load_articles() -> dict:
+# --- コーパス定義 ---------------------------------------------------------
+
+
+def load_naiki_units() -> dict:
     """data/*.md を「第N条」単位に割る。3層目の検査対象。
 
     戻り値: {(文書名, "第13条"): 条文本文}
@@ -72,45 +84,87 @@ def load_articles() -> dict:
     return out
 
 
-def layer3_inspect(questions: list, articles: dict) -> list:
-    """3層目: anchor / probe が根拠条文の本文に実在するかを検査する。"""
+def load_sme_units() -> dict:
+    """抽出済みJSONのチャンクをそのまま検査単位にする。
+
+    ingest が投入するのと同一の文字列（見出し + 本文）を返すこと。
+    api/chunking.py に実装があるので import して共有する。
+    """
+    return load_guideline_units(str(ROOT / "data" / "sme_guideline.json"))
+
+
+CORPORA = {
+    "naiki": {
+        "questions": HERE / "questions_v2.json",
+        "strategies": ["fixed", "article"],
+        "load_units": load_naiki_units,
+        "unit_key": lambda g: (g["doc"], g["article"]),
+        "unit_name": lambda g: f"{g['doc']} {g['article']}",
+        "gold_label": lambda g: g["article"],
+        # 人手で書いた綺麗なテキストなので正規化しない（従来の判定と完全に同一）
+        "normalize": lambda s: s,
+        "outfile": lambda st: f"v2_{st}.json",
+    },
+    "sme": {
+        "questions": HERE / "questions_sme.json",
+        "strategies": ["fixed", "section"],
+        "load_units": load_sme_units,
+        "unit_key": lambda g: g["chunk"],
+        "unit_name": lambda g: g["chunk"],
+        "gold_label": lambda g: g["chunk"],
+        # PDF抽出テキストは紙面の行折り返しが改行として残るため、照合前に正規化する
+        "normalize": normalize_for_match,
+        "outfile": lambda st: f"v2_sme_{st}.json",
+    },
+}
+
+
+# --- 各層 -----------------------------------------------------------------
+
+
+def layer3_inspect(questions: list, units: dict, spec: dict) -> list:
+    """3層目: anchor / probe が根拠単位の本文に実在するかを検査する。"""
+    norm = spec["normalize"]
     violations = []
     for q in questions:
         if q["no_answer"]:
             continue  # 「記載なし」を期待する問題は検査対象外
         bodies = []
         for g in q["gold"]:
-            key = (g["doc"], g["article"])
-            if key not in articles:
-                violations.append(f"Q{q['id']}: 根拠条文 {g['doc']} {g['article']} が文書内に存在しない")
+            key = spec["unit_key"](g)
+            if key not in units:
+                violations.append(f"Q{q['id']}: 根拠 {spec['unit_name'](g)} が文書内に存在しない")
                 continue
-            body = articles[key]
+            body = units[key]
             bodies.append(body)
-            if g["probe"] not in body:
+            if norm(g["probe"]) not in norm(body):
                 violations.append(
-                    f"Q{q['id']}: probe「{g['probe']}」が {g['doc']} {g['article']} の本文に無い"
+                    f"Q{q['id']}: probe「{g['probe']}」が {spec['unit_name'](g)} の本文に無い"
                 )
-        joined = "\n".join(bodies)
+        joined = norm("\n".join(bodies))
         for f in q["facts"]:
-            if f["anchor"] and f["anchor"] not in joined:
+            if f["anchor"] and norm(f["anchor"]) not in joined:
                 violations.append(
-                    f"Q{q['id']}/{f['id']}: anchor「{f['anchor']}」が根拠条文の本文に無い"
-                    f"（根拠条文: {', '.join(g['article'] for g in q['gold'])}）"
+                    f"Q{q['id']}/{f['id']}: anchor「{f['anchor']}」が根拠の本文に無い"
+                    f"（根拠: {', '.join(spec['gold_label'](g) for g in q['gold'])}）"
                 )
     return violations
 
 
-def layer1_recall(client: httpx.Client, q: dict, strategy: str, top_k: int) -> dict:
-    """1層目: 根拠条文の本文が top_k のチャンクに含まれるか。"""
+def layer1_recall(client: httpx.Client, q: dict, corpus: str, strategy: str,
+                  top_k: int, spec: dict, retrieval: dict) -> dict:
+    """1層目: 根拠単位の本文が top_k のチャンクに含まれるか。"""
+    norm = spec["normalize"]
     r = client.post(
         f"{API}/search",
-        json={"question": q["question"], "strategy": strategy, "top_k": top_k},
-        timeout=120,
+        json={"question": q["question"], "corpus": corpus, "strategy": strategy,
+              "top_k": top_k, **retrieval},
+        timeout=900,
     )
     r.raise_for_status()
-    retrieved = "\n".join(h["text"] for h in r.json()["hits"])
-    hit = [g["article"] for g in q["gold"] if g["probe"] in retrieved]
-    miss = [g["article"] for g in q["gold"] if g["probe"] not in retrieved]
+    retrieved = norm("\n".join(h["text"] for h in r.json()["hits"]))
+    hit = [spec["gold_label"](g) for g in q["gold"] if norm(g["probe"]) in retrieved]
+    miss = [spec["gold_label"](g) for g in q["gold"] if norm(g["probe"]) not in retrieved]
     return {"hit": hit, "miss": miss}
 
 
@@ -137,7 +191,8 @@ def layer2_judge(client: httpx.Client, vllm: str, headers: dict, model: str,
     return "yes" if verdict.startswith("y") else "no"
 
 
-def run(strategy: str, questions: list, articles: dict, top_k: int) -> dict:
+def run(corpus: str, strategy: str, questions: list, spec: dict, top_k: int,
+        retrieval: dict) -> dict:
     env = load_env()
     vllm = normalize_vllm_url(
         env.get("VLLM_BASE_URL") or os.environ.get("VLLM_BASE_URL") or "http://localhost:8000/v1"
@@ -149,12 +204,13 @@ def run(strategy: str, questions: list, articles: dict, top_k: int) -> dict:
     rows = []
     with httpx.Client() as client:
         for q in questions:
-            recall = layer1_recall(client, q, strategy, top_k)
+            recall = layer1_recall(client, q, corpus, strategy, top_k, spec, retrieval)
 
             r = client.post(
                 f"{API}/ask",
-                json={"question": q["question"], "strategy": strategy, "top_k": top_k},
-                timeout=300,
+                json={"question": q["question"], "corpus": corpus,
+                      "strategy": strategy, "top_k": top_k, **retrieval},
+                timeout=900,
             )
             r.raise_for_status()
             answer = r.json()["answer"]
@@ -175,7 +231,15 @@ def run(strategy: str, questions: list, articles: dict, top_k: int) -> dict:
                 flush=True,
             )
 
-    return {"strategy": strategy, "judge_model": model, "judge_system": JUDGE_SYSTEM, "rows": rows}
+    return {
+        "corpus": corpus,
+        "strategy": strategy,
+        "top_k": top_k,
+        "retrieval": retrieval,
+        "judge_model": model,
+        "judge_system": JUDGE_SYSTEM,
+        "rows": rows,
+    }
 
 
 def summarize(result: dict, questions: list) -> None:
@@ -188,8 +252,8 @@ def summarize(result: dict, questions: list) -> None:
     fact_ok = sum(1 for r in rows for f in r["facts"] if f["verdict"] == "yes")
     perfect = sum(1 for r in rows if all(f["verdict"] == "yes" for f in r["facts"]))
 
-    print(f"\n--- {result['strategy']} ---")
-    print(f"1層目 検索 Recall@k : {gold_hit}/{gold_total} 条文 ({gold_hit / gold_total:.0%})")
+    print(f"\n--- {result['corpus']} / {result['strategy']} ---")
+    print(f"1層目 検索 Recall@k : {gold_hit}/{gold_total} 単位 ({gold_hit / gold_total:.0%})")
     print(f"2層目 生成 必須事実  : {fact_ok}/{fact_total} 項目 ({fact_ok / fact_total:.0%})")
     print(f"        全項目充足の質問: {perfect}/{len(rows)}")
 
@@ -206,31 +270,55 @@ def summarize(result: dict, questions: list) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--strategy", choices=["fixed", "article", "all"], default="all")
+    ap.add_argument("--corpus", choices=[*CORPORA, "all"], default="naiki")
+    ap.add_argument("--strategy", choices=["fixed", "article", "section", "all"], default="all")
     ap.add_argument("--top-k", type=int, default=5)
+    # 検索手法。すべて既定オフで、省略時は素の密ベクトル検索（公開済みの数値を再現する）
+    ap.add_argument("--mmr", type=float, default=0.0, help=">0 で MMR。値は λ")
+    ap.add_argument("--expand", type=int, default=0, help="親子チャンク。ヒットの前後N節を連結")
+    ap.add_argument("--fetch-k", type=int, default=30, help="MMR/ハイブリッド/リランクの候補数")
+    ap.add_argument("--hybrid", action="store_true", help="BM25 と RRF で融合")
+    ap.add_argument("--rerank", action="store_true", help="クロスエンコーダで並べ替え")
+    ap.add_argument("--tag", default="", help="出力ファイル名の接尾辞。条件を並行保存するとき用")
     args = ap.parse_args()
-    strategies = ["fixed", "article"] if args.strategy == "all" else [args.strategy]
-
-    questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))
-    articles = load_articles()
-
-    print("=== 3層目: 評価セット自身の検査 ===")
-    violations = layer3_inspect(questions, articles)
-    if violations:
-        print(f"評価セットに {len(violations)} 件の不整合があります。修正するまで結果は信用できません。")
-        for v in violations:
-            print(f"  - {v}")
-        sys.exit(1)
-    print(f"OK: {len(questions)}問の anchor / probe はすべて根拠条文の本文に実在します\n")
+    corpora = list(CORPORA) if args.corpus == "all" else [args.corpus]
+    retrieval = {"mmr": args.mmr, "expand": args.expand, "fetch_k": args.fetch_k,
+                 "hybrid": args.hybrid, "rerank": args.rerank}
 
     OUTDIR.mkdir(exist_ok=True)
-    for strategy in strategies:
-        print(f"=== {strategy} ===")
-        result = run(strategy, questions, articles, args.top_k)
-        summarize(result, questions)
-        out = OUTDIR / f"v2_{strategy}.json"
-        out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"保存: {out}\n")
+    for corpus in corpora:
+        spec = CORPORA[corpus]
+        strategies = (
+            spec["strategies"]
+            if args.strategy == "all"
+            else [s for s in spec["strategies"] if s == args.strategy]
+        )
+        if not strategies:
+            print(f"[{corpus}] 戦略 {args.strategy} を持たないのでスキップ")
+            continue
+
+        questions = json.loads(spec["questions"].read_text(encoding="utf-8"))
+        units = spec["load_units"]()
+
+        print(f"=== [{corpus}] 3層目: 評価セット自身の検査 ===")
+        violations = layer3_inspect(questions, units, spec)
+        if violations:
+            print(f"評価セットに {len(violations)} 件の不整合があります。修正するまで結果は信用できません。")
+            for v in violations:
+                print(f"  - {v}")
+            sys.exit(1)
+        print(f"OK: {len(questions)}問の anchor / probe はすべて根拠の本文に実在します\n")
+
+        for strategy in strategies:
+            print(f"=== [{corpus}] {strategy} ===")
+            result = run(corpus, strategy, questions, spec, args.top_k, retrieval)
+            summarize(result, questions)
+            name = spec["outfile"](strategy)
+            if args.tag:
+                name = name.replace(".json", f"_{args.tag}.json")
+            out = OUTDIR / name
+            out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"保存: {out}\n")
 
 
 if __name__ == "__main__":
